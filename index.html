@@ -8987,4 +8987,34 @@ async function slotGo(n){if(_slBusy)return;_slBusy=1;const dl=ms=>new Promise(r=
 (function(){const A=(k,t)=>{try{if(MAN[k])MAN[k]+=t}catch(e){}};A("7. セーブ・便利機能",'<h3>自動保存の形式</h3><ul><li>自動保存は<b>圧縮して</b>保存されるようになりました。年数が長いキャリア（50年以上など）でも、ブラウザの保存領域が足りなくなりにくくなっています。以前の形式のセーブは、そのまま読み込めます。（v166）</li></ul>')})();
 (function(){const o=showDev;showDev=function(){o.apply(this,arguments);try{const c=$("dlg").querySelector(".card");if(!c)return;c.insertAdjacentHTML("beforeend",`<details style="margin:6px 0"><summary><b>🆕 v166 保存の圧縮化のメモ</b></summary><div class="pc" style="display:block;overflow-wrap:anywhere"><div class="at">原因：セーブ(JSON)は約11KB/年ずつ増え、50年超で約2.5M文字。ブラウザの保存上限（iOSは約5MB＝約250万文字相当）に届き、生データ保存と圧縮バックアップの両方が失敗していた。対処：save()が圧縮(gzip+base64)のみを mgr-eng-v1-z に書き（約0.5MB）、成功後に生データとバックアップを削除。loadAutoはzを優先、なければ従来の生データを読む（互換）。書き込みは非同期、世代管理(_zSeq)と clearSave 後の書き込み防止(_zEp)あり。スロットの退避もこの形式に合わせた。</div></div></details>`)}catch(e){}}})();
 
+
+/* ===== v167: 序盤の怪物新星一極集中の緩和（豊作/不作・環境適応・育成の原石） ===== */
+const EGW=()=>[6,7,8][dfi()];                       /* 序盤とみなす年数：やさしい6／ふつう7／むずかしい8 */
+const egOn=()=>{try{return !!(S&&S.me&&S.season<=EGW())}catch(e){return false}};
+function egYr(){try{S.egY=S.egY||{};const k=S.season;if(S.egY[k]==null){const d=dfi(),r=Math.random(),dry=[.2,.35,.5][d],rich=[.15,.1,.05][d];S.egY[k]=r<dry?-1:r<dry+rich?1:0;const ks=Object.keys(S.egY);if(ks.length>12)delete S.egY[ks[0]]}return S.egY[k]}catch(e){return 0}}
+/* 案6：怪物新星の出現に年ごとの波（序盤だけ） */
+(function(){const o=monNew;monNew=function(){try{const me=S.me;if(egOn()&&me&&me.tier<=2&&S.season>=2){const y=egYr();if(y<0){S.msgs.push("🌫 今年は世代の谷間。目立った逸材は現れなかった");return}
+ o.apply(this,arguments);if(y>0){o.apply(this,arguments);S.msgs.push("🌟 今年は逸材が豊作の年。若き才能が複数台頭している")}return}}catch(e){}return o.apply(this,arguments)}})();
+(function(){const o=market;market=function(){const L=o.apply(this,arguments);try{if(!S.me||!egOn())return L;
+ const y=egYr(),M=S.mk;
+ if(y<0){[L,M].forEach((A,i)=>{if(!A||(i&&A===L))return;for(let j=A.length-1;j>=0;j--){const p=A[j];if(p&&p.mon&&p.rec==="🐉怪物新星")A.splice(j,1)}})}
+ /* 案5：育成の原石（通常選手の掘り出し物）。数は やさしい3／ふつう2／むずかしい1 */
+ const n=[3,2,1][dfi()],me=S.me,b0=[0,74,66,59,53][me.tier],X=[];
+ for(let i=0;i<n;i++){const pos=pick(["DF","MF","MF","FW","FW"]),p=mk(pos,cl(b0+R(-1,3)+rn(),40,90),Math.round(R(19,22)),"");
+  p.pot=Math.min(dfi()==2?88:92,Math.round(p.ovr+R(9,14)));p.gem=1;
+  p.price=Math.max(.2,r1(val(p)*DPM()*.85*(1-.025*mgLv("neg"))*(S.opt&&S.opt.cheap?.8:1)*(S.opt&&S.opt.hf?1.35:1)));p.od=Math.round(R(0,3));
+  const f=fromClub(p);p.from=f.n+"（"+lgn(f)+"）";p.rec="💎育成の原石";p.rs=8;X.push(p)}
+ X.forEach(p=>{L.push(p);if(M&&M!==L)M.push(p)})}catch(e){}return L}})();
+(function(){const o=tagList;tagList=function(p){const L=o(p);try{if(p&&p.gem)L.push(["💎育成の原石","#4fd8b0"])}catch(e){}return L}})();
+/* 案2：環境適応（怪物新星は加入1年目の伸びがゆるやか＋序盤は成長の起伏が少し出やすい。能力・POTそのものは変えない） */
+(function(){const o=dg;dg=function(p){let d=o.apply(this,arguments);try{
+ if(p&&p.mon&&egOn()&&S.me&&(S.me.pl.includes(p)||(S.me.ac||[]).includes(p))){
+  if(p.jy==null)p.jy=S.season;
+  if(p.jy===S.season&&d>0){d*=[.8,.7,.6][dfi()];p.ad=S.season}
+  else if(p.jy>=S.season-1&&p.sl!==S.season&&p.age<=21&&Math.random()<[.04,.08,.12][dfi()]){d=d*.35-.4;p.sl=S.season;S.msgs.push(`💤 ${p.n}（怪物新星）は環境に慣れきれず、今季は伸び悩んだ`)}}}catch(e){}return d}})();
+(function(){const o=growWhy;growWhy=function(x){const r=o.apply(this,arguments);try{if(x&&x.p&&x.p.ad===S.season&&typeof r=="string")return r+"・🌱環境適応中"}catch(e){}return r}})();
+(function(){const o=snapData;snapData=function(){const d=o.apply(this,arguments);try{if(d&&S&&S.egY)d.egY=S.egY}catch(e){}return d}})();
+(function(){const A=(k,t)=>{try{if(MAN[k])MAN[k]+=t}catch(e){}};A("4. 選手・成長",'<h3>序盤の選手集め（v167）</h3><ul><li>序盤（最初の6〜8年。難易度で変わります）は、<b>怪物新星が出る年と出ない年</b>があります。「豊作」の年は複数現れ、「世代の谷間」の年は現れません。</li><li>獲得した怪物新星は、<b>1年目は伸びがゆるやか</b>（環境適応）で、序盤は伸び悩むこともあります。能力やPOTそのものは変わりません。</li><li>獲得リストに、通常選手の掘り出し物<b>💎育成の原石</b>が並ぶことがあります。若くて伸びしろがあり、怪物新星より安く手に入ります。</li></ul>')})();
+(function(){const o=showDev;showDev=function(){o.apply(this,arguments);try{const c=$("dlg").querySelector(".card");if(!c)return;c.insertAdjacentHTML("beforeend",`<details style="margin:6px 0"><summary><b>🆕 v167 序盤の怪物新星集中の緩和メモ</b></summary><div class="pc" style="display:block;overflow-wrap:anywhere"><div class="at">対象：S.season≤EGW（やさしい6／ふつう7／むずかしい8）。①年の波 S.egY[年]：不作−1（やさしい20%／ふつう35%／むずかしい50%）＝monNewを呼ばず市場の怪物新星も除外、豊作+1（15/10/5%）＝monNewを2回。②育成の原石 p.gem：年齢19〜22、OVR=クラブ格帯−1〜+3、POT=OVR+9〜14（上限92／むずかしい88）、価格=評価額×DPM×0.85、数は3/2/1。③環境適応：怪物新星の加入1年目の成長d×0.8/0.7/0.6、加入2年以内かつ21歳以下は起伏確率+4/8/12%。初期能力・POT・価格は不変。</div></div></details>`)}catch(e){}}})();
+
 </script></body></html>
