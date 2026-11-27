@@ -9017,4 +9017,47 @@ function egYr(){try{S.egY=S.egY||{};const k=S.season;if(S.egY[k]==null){const d=
 (function(){const A=(k,t)=>{try{if(MAN[k])MAN[k]+=t}catch(e){}};A("4. 選手・成長",'<h3>序盤の選手集め（v167）</h3><ul><li>序盤（最初の6〜8年。難易度で変わります）は、<b>怪物新星が出る年と出ない年</b>があります。「豊作」の年は複数現れ、「世代の谷間」の年は現れません。</li><li>獲得した怪物新星は、<b>1年目は伸びがゆるやか</b>（環境適応）で、序盤は伸び悩むこともあります。能力やPOTそのものは変わりません。</li><li>獲得リストに、通常選手の掘り出し物<b>💎育成の原石</b>が並ぶことがあります。若くて伸びしろがあり、怪物新星より安く手に入ります。</li></ul>')})();
 (function(){const o=showDev;showDev=function(){o.apply(this,arguments);try{const c=$("dlg").querySelector(".card");if(!c)return;c.insertAdjacentHTML("beforeend",`<details style="margin:6px 0"><summary><b>🆕 v167 序盤の怪物新星集中の緩和メモ</b></summary><div class="pc" style="display:block;overflow-wrap:anywhere"><div class="at">対象：S.season≤EGW（やさしい6／ふつう7／むずかしい8）。①年の波 S.egY[年]：不作−1（やさしい20%／ふつう35%／むずかしい50%）＝monNewを呼ばず市場の怪物新星も除外、豊作+1（15/10/5%）＝monNewを2回。②育成の原石 p.gem：年齢19〜22、OVR=クラブ格帯−1〜+3、POT=OVR+9〜14（上限92／むずかしい88）、価格=評価額×DPM×0.85、数は3/2/1。③環境適応：怪物新星の加入1年目の成長d×0.8/0.7/0.6、加入2年以内かつ21歳以下は起伏確率+4/8/12%。初期能力・POT・価格は不変。</div></div></details>`)}catch(e){}}})();
 
+
+/* ===== v168: 昇格組補正／スタジアム拡張／理事会信頼の案内／時代の流れ ／v167の保存ミス修正 ===== */
+/* --- 修正：v167の豊作/不作の年はセーブされていなかった（d.S に入れる） --- */
+(function(){const o=snapData;snapData=function(){const d=o.apply(this,arguments);try{if(d&&d.S&&S){["egY","pmw","stY","eraO"].forEach(k=>{if(S[k]!=null)d.S[k]=S[k]})}}catch(e){}return d}})();
+/* --- 1. 昇格組補正：昇格1年目は新リーグの壁で戦力がやや落ち、2年目は半分 --- */
+const PMK=()=>[.015,.025,.035][dfi()];
+(function(){const o=runSeason0;runSeason0=function(){const t0=S.me.tier,s0=S.season;const r=o.apply(this,arguments);try{if(S.me.tier<t0)S.pmw={s:s0+1,from:t0,to:S.me.tier}}catch(e){}return r}})();
+const pmwAct=()=>{try{const w=S.pmw;if(!w||!S.me)return 0;return S.season===w.s?1:S.season===w.s+1?.5:0}catch(e){return 0}};
+/* --- 5. 時代の流れ（約10年ごと） --- */
+const ERA=[
+ {n:"ポゼッションの時代",fm:"4-3-3",bad:"5-3-2",pm:{MF:1.10,FW:1.03},d:"中盤でボールを握るチームが主役の時代。4-3-3が有利になり、MF（とFW）の評価が上がります。"},
+ {n:"堅守速攻の時代",fm:"5-3-2",bad:"4-3-3",pm:{DF:1.10,GK:1.05},d:"守りを固めて素早く攻める時代。5-3-2が有利になり、DF（とGK）の評価が上がります。"},
+ {n:"ハイプレスの時代",fm:"4-4-2",bad:"3-5-2",pm:{FW:1.08,MF:1.05},d:"前線から激しく追う時代。4-4-2が有利になり、FW（とMF）の評価が上がります。"},
+ {n:"ウイングバックの時代",fm:"3-5-2",bad:"4-4-2",pm:{MF:1.08,DF:1.05},d:"サイドを使い切る時代。3-5-2が有利になり、MF（とDF）の評価が上がります。"}];
+function eraI(){try{if(!S)return 0;if(!S.eraO){const a=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}S.eraO=a}return S.eraO[Math.floor((Math.max(1,S.season)-1)/10)%4]}catch(e){return 0}}
+const eraC=()=>ERA[eraI()];
+(function(){const o=build;build=function(c,fm,sty){const r=o.apply(this,arguments);try{if(c&&c.c){const e=eraC();if(fm===e.fm){c.c.A*=1.012;c.c.Dv*=1.012}else if(fm===e.bad){c.c.A*=.994;c.c.Dv*=.994}
+ if(c===S.me){const k=pmwAct();if(k){const m=1-PMK()*k;c.c.A*=m;c.c.Dv*=m}}}}catch(e){}return r}})();
+(function(){const o=_vn;_vn=function(p){let v=o.apply(this,arguments);try{const m=eraC().pm[p.pos];if(m)v*=m}catch(e){}return v}})();
+(function(){const o=nextSeason0;nextSeason0=function(){const r=o.apply(this,arguments);try{
+ if(S.season>1&&(S.season-1)%10==0)S.msgs.push(`🌍 時代が変わった！ 新しい潮流は「${eraC().n}」。${eraC().d}`);
+ const k=pmwAct();if(k==1)S.msgs.push(`🆙 昇格1年目：新しいリーグの壁で、チームの完成度がやや落ちます（今季のみ。来季は半分）`)}catch(e){}return r}})();
+/* --- 2. スタジアム拡張（Lv6〜8、年に1回） --- */
+FACN.st[1]=8;FACN.st[2]="収入が増える（Lv6〜8は拡張工事：年に1回・信頼の貯金+3pt）";
+const STX=[0,.5,1.1,1.8,2.7,3.8,4.5,5.2,5.8],STC=[30,42,58];
+(function(){const o=facCost;facCost=function(k,lv){if(k=="st"&&lv>=5)return r1(Math.max(.1,STC[lv-5]*facU()));return o.apply(this,arguments)}})();
+(function(){const o=facInc;facInc=function(){if(facLv("st")>5)return r1(facU()*STX[facLv("st")]*[1.1,1,.9][dfi()]);return o.apply(this,arguments)}})();
+(function(){const o=facEff;facEff=function(k,lv){if(k=="st"&&lv>5)return `シーズン収入 +£${r1(facU()*STX[lv]*[1.1,1,.9][dfi()])}m・拡張工事（年に1回）`;return o.apply(this,arguments)}})();
+(function(){const o=facUp;facUp=function(k){const lv=facLv(k);
+ if(k=="st"&&lv>=5&&S.stY===S.season){S.facMsg="スタジアムの拡張工事は、年に1回までです";return showFac()}
+ const r=o.apply(this,arguments);
+ try{if(k=="st"&&lv>=5&&facLv("st")>lv){S.stY=S.season;S.bst=Math.min(BST_CAP,(S.bst||0)+3);S.msgs.push(`🏟 スタジアムを拡張した。ファンの期待が高まり、信頼の貯金+3pt（現在${S.bst}pt）`)}}catch(e){}return r}})();
+/* --- 4. 理事会の信頼が低いときの案内／時代の流れの表示 --- */
+function bdHint(){try{const me=S.me,o=S.obj||objGoal(),L=PO.map(z=>{const a=me.pl.filter(p=>p.pos===z).map(p=>p.ovr).sort((x,y)=>y-x).slice(0,NS[z]);return [z,a.length?avg(a):0]}).sort((x,y)=>x[1]-y[1]),ZN={GK:"GK",DF:"守備（DF）",MF:"中盤（MF）",FW:"攻撃（FW）"};
+ return `<details class="card" style="border-color:#e86a5a"><summary><b>⚠ 理事会の信頼が下がっています</b> <span class="at">${Math.round(S.board)}/100${S.bst?"（貯金"+S.bst+"pt）":""}</span></summary><div class="at" style="line-height:1.7;margin-top:4px">信頼が0になると解任されます。立て直しのヒント：<ul style="margin:4px 0 4px 16px;padding:0"><li>今季の目標：<b>${o.txt}</b>（戦力は同リーグで${o.r0}位前後）</li><li>先発の平均が低い位置：<b>${ZN[L[0][0]]}</b>。ここを補強すると効率が良いです</li><li>無理に降格や解任を避けるより、まず目標ラインを確実に取る補強を。</li><li>スタジアム拡張（Lv6〜）は、信頼の貯金を増やせます（お金に余裕があるとき）</li></ul></div></details>`}catch(e){return ""}}
+function eraBox(){try{const e=eraC(),k=pmwAct();return `<details class="card" style="padding:6px 10px"><summary class="at">🌍 時代の流れ：<b>${e.n}</b>${k?" ／ 🆙昇格補正中":""}</summary><div class="at" style="line-height:1.7;margin-top:4px">${e.d}<br>有利な戦術：<b>${e.fm}</b>（合いにくいのは${e.bad}）。約10年ごとに時代が変わります。${k?`<br>🆙 昇格${k==1?"1":"2"}年目のため、チームの完成度がやや落ちています。${k==1?"来季は半分になります。":"今季で終わります。"}`:""}</div></details>`}catch(x){return ""}}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(S&&S.me&&["ct","sell","buy","tac"].includes(S.phase)){const a=$("app");if(a&&!a.querySelector("#eraBx")){let h=`<div id="eraBx">${eraBox()}${S.board<=50&&S.board>0?bdHint():""}</div>`;a.insertAdjacentHTML("afterbegin",h)}}}catch(e){}return r}})();
+(function(){const A=(k,t)=>{try{if(MAN[k])MAN[k]+=t}catch(e){}};
+ A("3. 戦術・試合",'<h3>時代の流れ（v168）</h3><ul><li>約10年ごとに、<b>流行の戦術</b>が変わります（ポゼッション・堅守速攻・ハイプレス・ウイングバック）。流行に合う戦術は少し有利、合いにくい戦術は少し不利になります。</li><li>あわせて、流行に合う<b>ポジションの選手の評価（価格）</b>が上がります。獲得・売却の両方に効きます。</li><li>画面の上部に、今の時代と有利な戦術が出ます。</li></ul><h3>昇格1年目の壁</h3><ul><li>昇格した直後は、新しいリーグに慣れるまでチームの完成度がやや落ちます。<b>1年目は少し、2年目は半分</b>です。難易度で重さが変わります。</li></ul>');
+ A("5. エンドコンテンツ",'<h3>スタジアム拡張（v168）</h3><ul><li>クラブ設備のスタジアムが<b>Lv8まで</b>になりました。Lv6〜8は拡張工事で、<b>年に1回</b>しかできません。費用は大きいですが、収入が増え、<b>信頼の貯金</b>も増えます。</li></ul>');
+ A("2. 契約・放出・獲得",'<h3>理事会の信頼が低いとき</h3><ul><li>信頼が下がってきたら、画面の上部に<b>立て直しのヒント</b>が出ます。先発の平均が低い位置など、補強の目安が分かります。</li></ul>')})();
+(function(){const o=showDev;showDev=function(){o.apply(this,arguments);try{const c=$("dlg").querySelector(".card");if(!c)return;c.insertAdjacentHTML("beforeend",`<details style="margin:6px 0"><summary><b>🆕 v168 昇格補正・スタジアム拡張・時代の流れのメモ</b></summary><div class="pc" style="display:block;overflow-wrap:anywhere"><div class="at">①昇格補正：runSeason0後に tier が下がったら S.pmw={s:翌年}。自クラブのbuild後 A・Dv に ×(1−k)（k=1.5/2.5/3.5%、2年目は半分）。②スタジアム Lv6〜8：費用[30,42,58]×facU、収入係数[4.5,5.2,5.8]、年1回(S.stY)、拡張ごと信頼の貯金+3。③信頼≤50で案内カード。④時代 ERA×4（S.eraO＝順列、10年ごと）：該当陣形でA・Dv×1.012、逆の陣形×0.994（全クラブ）。_vnに位置別倍率（+3〜10%）。⑤修正：v167のS.egYが保存されていなかったのを d.S に保存するよう修正（pmw/stY/eraOも）。</div></div></details>`)}catch(e){}}})();
+
 </script></body></html>
